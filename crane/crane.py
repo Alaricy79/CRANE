@@ -4,7 +4,6 @@ from ptah.core import (PtahData as PD,
                        PtahError as PE,
                        RevenantData as RD,
                        RevenantProcessor as RP,
-                       PtahError as PE,
                        Validators)
 from pprint import pprint
 import pandas as pd
@@ -794,7 +793,7 @@ input_data = {
         'temp_max': None,
         'crane_way_length': None,
 
-        'cap': 50, 'aux_cap': None,
+        'cap': 50, 'aux_cap': 20,
         'mod': 5,
         'span': 34.5,
         'height': 26, 'aux_height': None,
@@ -851,10 +850,12 @@ input_data = {
 crane_data = PP(crane_ptah_template_dataset)
 crane_data.fit(input_data)
 crane_data.process()
-crane_data.remove_none()
+#crane_data.remove_none()
 
 pprint(crane_data.result_data)
 
 # валидатор да/нет - чек списка и постпроцессор делающий буул
 # нормлаьное размещение из ин тэйбл в ревенанте
 # нужно hoist mod
+print(len(input_data))
+print(len(crane_data.result_data))
