@@ -211,7 +211,7 @@ class CraneProcessor(Validators):
 
     @staticmethod
     def crane_rail_defaulter(cap, mod):
-        if cap is None or height is None:
+        if cap is None or mod is None:
             return None
         cap_rd = RD(name='cap',
                     value=cap,
@@ -228,6 +228,26 @@ class CraneProcessor(Validators):
                      )
         rail_df.process()
         return str(rail_df.result_df['rail'].values[0])
+
+    @staticmethod
+    def trolley_rail_defaulter(cap, mod):
+        if cap is None or mod is None:
+            return None
+        cap_rd = RD(name='cap',
+                    value=cap,
+                    filter='cl',
+                    )
+        mod_rd = RD(name='mod',
+                       value=mod,
+                       filter='cl'
+                       )
+        rail_df = RP([cap_rd, mod_rd],
+                     os.path.join(
+                    BASE_DIR, 'crane_utils/cap_mod_crane_rail_defaults.xlsx'
+                          )
+                     )
+        rail_df.process()
+        return str(rail_df.result_df['troll_rail'].values[0])
 
     @staticmethod
     def n_ropes_defaulter(cap, mod):
@@ -666,7 +686,50 @@ aux_qnt_hooks = PD(
     empty=True,
     validators=CP.is_int
 )
+trolley_rail = PD(
+    name='trolley_rail',
+    level=1,
+    defaulter=(CP.trolley_rail_defaulter, ['cap', 'mod']),
+    validators=(is_in_table, ['crane_utils/RailsAll.xlsx'])
+)
+aux_std_rope = PD(
+    name='aux_std_rope',
+    level=2,
+    validators='std_rope',
+    defaulter='std_rope',
+    empty=True
+    )
+qnt_trolley_wheel = PD(
+    name='qnt_trolley_wheel',
+    level=1,
+    defaulter=4,
+    validators=[lambda x: x in [4, 8], CP.is_int]
+)
+aux_qnt_trolley_wheel = PD(
+    name='aux_qnt_trolley_wheel',
+    level=2,
+    defaulter='qnt_trolley_wheel',
+    validators='qnt_trolley_wheel',
+    empty=True
+)
+qnt_trolley_drive = PD(
+    level=2,
+    name='qnt_trolley_drive',
+    validators=lambda x: x * 2 in [4, 8],
+    defaulter=(CP.qnt_bridge_drive_defaulter, ['qnt_trolley_wheel'])
+)
+aux_qnt_trolley_drive = PD(
+    level=3,
+    name='aux_qnt_trolley_drive',
+    validators=lambda x: x * 2 in [4, 8],
+    defaulter=(CP.qnt_bridge_drive_defaulter, ['aux_qnt_trolley_wheel'])
+)
+
 crane_ptah_template_dataset = {
+    aux_qnt_trolley_drive,
+    qnt_trolley_drive,
+    aux_qnt_trolley_wheel,
+    qnt_trolley_wheel,
     climate,
     temp_min,
     temp_max,
@@ -691,6 +754,8 @@ crane_ptah_template_dataset = {
     aux_drum_diam,
     std_hook,
     std_rope,
+    aux_std_rope,
+
     aux_std_hook,
     std_hoist_mot,
     aux_std_hoist_mot,
@@ -708,6 +773,7 @@ crane_ptah_template_dataset = {
     aux_n_drum,
     qnt_bridge_wheel,
     qnt_bridge_drive,
+    trolley_rail,
 
     qnt_drums,
     qnt_red,
@@ -723,15 +789,62 @@ crane_ptah_template_dataset = {
 }
 
 input_data = {
-        'cap': 50,
-        'aux_cap': 10,
+        'climate': None,
+        'temp_min': None,
+        'temp_max': None,
+        'crane_way_length': None,
+
+        'cap': 50, 'aux_cap': None,
         'mod': 5,
         'span': 34.5,
-        'height': 26,
-        'trolley_speed': 32,
-        'aux_qnt_drums': 1,
-        'aux_n_drum': 1,
-        'aux_n_ropes': 7
+        'height': 26, 'aux_height': None,
+        'hoist_speed': None, 'aux_hoist_speed': None,
+        'trolley_speed': None,
+        'bridge_speed': None,
+
+        'aux_mod': None,
+        'bridge_mod': None,
+        'trolley_mod': None,
+
+        'std_hook': None,
+        'aux_std_hook': None,
+        'std_hoist_red': None,
+        'aux_std_hoist_red': None,
+        'std_hoist_brake': None,
+        'std_rope': None,
+        'aux_std_rope': None,
+        'std_hoist_mot': None,
+        'aux_std_hoist_mot': None,
+        'gripperty': None,
+        'aux_qnt_trolley_drive': None,
+        'qnt_drums': None,
+        'qnt_trolley_drive': None,
+        'qnt_red': None,
+        'aux_qnt_trolley_wheel': None,
+        'qnt_mot': None,
+        'aux_gripperty': None,
+        'aux_qnt_mot': None,
+        'is_aux_trolley': None,
+        'qnt_bridge_wheel': None,
+        'aux_qnt_red': None,
+        'n_drum': None,
+        'aux_trolley_speed': None,
+        'qnt_trolley_wheel': None,
+        'aux_qnt_brake': None,
+        'crane_way_rail': None,
+        'qnt_brake': None,
+        'aux_qnt_hooks': None,
+        'aux_n_drum': None,
+        'aux_qnt_drums': None,
+        'drum_diam': None,
+        'aux_std_hoist_brake': None,
+        'qnt_bridge_drive': None,
+        'aux_n_ropes': None,
+        'trolley_rail': None,
+        'qnt_hooks': None,
+        'aux_trolley_mod': None,
+        'n_ropes': None,
+        'aux_drum_diam': None
         }
 
 
@@ -744,3 +857,4 @@ pprint(crane_data.result_data)
 
 # валидатор да/нет - чек списка и постпроцессор делающий буул
 # нормлаьное размещение из ин тэйбл в ревенанте
+# нужно hoist mod
