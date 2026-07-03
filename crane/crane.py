@@ -198,7 +198,7 @@ class CraneProcessor(Validators):
     def brake_defaulter(red_std, mot_std):
         if red_std is None or mot_std is None:
             return None
-        if red_std == 'JRTFA' or mot_std == 'JEI 4 JDN':
+        if red_std['name'] == 'JRTFA' or mot_std['name'] == 'JEI 4 JDN':
             return {
                 'path': 'brakes_/',
                 'name': 'Встроенные'
@@ -611,13 +611,13 @@ aux_n_ropes = PD(
                                              'aux_qnt_brake',
                                              'aux_n_drum'])
                 ],
-    empty=True
+    empty=True,
 )
 aux_n_drum = PD(
     name='aux_n_drum',
     level=3,
     validators=CP.is_int,
-    defaulter=(CP.n_drum_cap_defaulter, ['cap']),
+    defaulter=(CP.n_drum_cap_defaulter, ['aux_cap']),
     empty=True
 )
 qnt_drums = PD(
@@ -795,8 +795,8 @@ input_data = {
 
         'cap': 50, 'aux_cap': 20,
         'mod': 5,
-        'span': 34.5,
-        'height': 26, 'aux_height': None,
+        'span': 22.5,
+        'height': 9, 'aux_height': None,
         'hoist_speed': None, 'aux_hoist_speed': None,
         'trolley_speed': None,
         'bridge_speed': None,
@@ -850,6 +850,8 @@ input_data = {
 crane_data = PP(crane_ptah_template_dataset)
 crane_data.fit(input_data)
 crane_data.process()
+if crane_data.result_data['aux_cap'] is None:
+    crane_data.key_remoover('aux')
 #crane_data.remove_none()
 
 pprint(crane_data.result_data)
@@ -858,4 +860,4 @@ pprint(crane_data.result_data)
 # нормлаьное размещение из ин тэйбл в ревенанте
 # нужно hoist mod
 print(len(input_data))
-print(len(crane_data.result_data))
+print(crane_data.max_level)

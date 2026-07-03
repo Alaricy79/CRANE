@@ -21,7 +21,6 @@ PasteDeploy==3.1.0
 plaster==1.1.2
 plaster-pastedeploy==1.0.1
 pluggy==1.6.0
-ptah @ file:///C:/Users/ro/Desktop/PTAH/dist/ptah-0.6.6-py3-none-any.whl#sha256=e984760c35f288a466a5da1b68a9012777a2880cc854675a4436aa03c381976c
 Pygments==2.20.0
 pyramid==2.1
 pyramid_tm==2.6
