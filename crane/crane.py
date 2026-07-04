@@ -7,44 +7,58 @@ from ptah.core import (PtahData as PD,
                        Validators)
 from pprint import pprint
 import pandas as pd
+from pathlib import Path
 
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = Path(__file__).resolve().parent
 
 
-def std_dic(path):
-    """Считывает по заданному пути все файлы и пытается открыть их екселем.
-    Если получается - ищет там название стандарта, если не находит, то названием
-    стандарта делает имя экселевского файла. Возвращает дата фрейм с названиями
-    стандартов и именами файлов"""
-    try:
-        dirr = os.listdir(path)
-    except:
-        print(f'Путь "{path}" не найден или пуст')
-        return None
-    std_dic = {}
-    for fn in dirr:
-        try:
-            df = pd.read_excel(path + fn)
-        except:
+def std_dic(path: str | Path) -> dict[str, str]:
+    """
+    Считывает Excel-файлы из папки со стандартами.
+
+    Если в файле есть колонка 'std' и первая ячейка заполнена, использует её
+    как имя стандарта. Иначе использует имя файла без расширения.
+
+    Возвращает словарь:
+        {
+            "название стандарта": "путь/к/файлу.xlsx"
+        }
+    """
+    folder = Path(path)
+
+    if not folder.is_absolute():
+        folder = BASE_DIR / folder
+
+    if not folder.exists() or not folder.is_dir():
+        print(f'Папка со стандартами не найдена: "{folder}"')
+        return {}
+
+    standards: dict[str, str] = {}
+
+    for file_path in folder.iterdir():
+        if file_path.suffix.lower() not in {".xls", ".xlsx", ".xlsm"}:
             continue
+
         try:
-            std_dic[df["std"][0]] = path + fn
-            if not isinstance(std_dic[df["std"][0]], str):
-                std_dic[fn.split(".")[0]] = path + fn
-        except:
-            std_dic[fn.split(".")[0]] = path + fn
+            df = pd.read_excel(file_path)
+        except (OSError, ValueError, ImportError):
             continue
-    if len(std_dic) > 0:
-        df["excel"] = pd.DataFrame(std_dic.values())
-        df = df.rename(columns={0: "std"})
-    else:
-        print(
-            'путь должен быть в формате "dir_name/"\n\
-либо в папке нет таблиц ексель'
-        )
-        return None
-    return std_dic
+
+        std_name = file_path.stem
+
+        if "std" in df.columns and not df.empty:
+            raw_std_name = df.loc[0, "std"]
+
+            if pd.notna(raw_std_name) and str(raw_std_name).strip():
+                std_name = str(raw_std_name).strip()
+
+        standards[std_name] = str(file_path)
+
+    if not standards:
+        print(f'В папке "{folder}" не найдено подходящих Excel-файлов')
+
+    return standards
 
 
 def is_in_table(value, filename, name='name'):
@@ -723,6 +737,21 @@ aux_qnt_trolley_drive = PD(
     validators=lambda x: x * 2 in [4, 8],
     defaulter=(CP.qnt_bridge_drive_defaulter, ['aux_qnt_trolley_wheel'])
 )
+std_bridge_red = PD(
+    name='std_bridge_red',
+    level=1,
+    validators=CP.std_validator,
+    defaulter={'name': 'JRTFA',
+               'path': 'reductors_/'}
+    )
+std_bridge_mot = PD(
+    name='std_bridge_mot',
+    level=1,
+    validators=CP.std_validator,
+    defaulter={'name': 'JEI 4 JDN',
+               'path': 'motors_/'}
+    )
+
 
 crane_ptah_template_dataset = {
     aux_qnt_trolley_drive,
@@ -757,6 +786,8 @@ crane_ptah_template_dataset = {
 
     aux_std_hook,
     std_hoist_mot,
+    std_bridge_red,
+    std_bridge_mot,
     aux_std_hoist_mot,
     std_hoist_brake,
     aux_std_hoist_brake,
@@ -825,6 +856,8 @@ input_data = {
         'aux_qnt_mot': None,
         'is_aux_trolley': None,
         'qnt_bridge_wheel': None,
+        'std_bridge_red': None,
+        'std_bridge_mot': None,
         'aux_qnt_red': None,
         'n_drum': None,
         'aux_trolley_speed': None,
