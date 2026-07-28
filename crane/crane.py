@@ -519,7 +519,7 @@ temp_min = PD(
     defaulter=-20,
     level=1,
     validators=[
-        (CP.min_max_validator, [-60, 0]),
+        (CP.min_max_validator, [-60, 5]),
         CP.is_int
         ],)
 temp_max = PD(
@@ -819,15 +819,16 @@ crane_ptah_template_dataset = {
 }
 
 input_data = {
-        'climate': None,
-        'temp_min': None,
-        'temp_max': None,
-        'crane_way_length': None,
+        'climate': 'УХЛ4',
+        'temp_min': 0,
+        'temp_max': 35,
+        'crane_way_length': 96,
+        'crane_way_rail': 'КР120',
 
-        'cap': 50, 'aux_cap': 20,
+        'cap': 75, 'aux_cap': 20,
         'mod': 5,
-        'span': 22.5,
-        'height': 9, 'aux_height': None,
+        'span': 22,
+        'height': 18, 'aux_height': None,
         'hoist_speed': None, 'aux_hoist_speed': None,
         'trolley_speed': None,
         'bridge_speed': None,
@@ -862,8 +863,7 @@ input_data = {
         'n_drum': None,
         'aux_trolley_speed': None,
         'qnt_trolley_wheel': None,
-        'aux_qnt_brake': None,
-        'crane_way_rail': None,
+        'aux_qnt_brake': None,        
         'qnt_brake': None,
         'aux_qnt_hooks': None,
         'aux_n_drum': None,
